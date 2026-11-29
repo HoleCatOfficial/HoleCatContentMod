@@ -9,12 +9,14 @@ using DestroyerTest.Content.BorderBiome.Tiles;
 using DestroyerTest.Content.BorderBiome.Tiles.Rubble;
 using DestroyerTest.Content.BorderBiome.Walls;
 using DestroyerTest.Content.Tiles;
+using DestroyerTest.Content.Tiles.Walls;
 using Microsoft.Xna.Framework;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Terraria;
+using Terraria.Audio;
 using Terraria.GameContent.Generation;
 using Terraria.ID;
 using Terraria.IO;
@@ -151,7 +153,7 @@ namespace DestroyerTest.Common.BorderGeneration
 
             c.EmitDelegate<Func<int, bool>>((yCoord) => {
                 // Blocks the patch if it tries to spawn in your custom biome depth
-                return yCoord > (MinimumY);
+                return yCoord > (MinimumY - 80);
             });
 
             ILLabel skipOverrideLabel = c.DefineLabel();
@@ -301,13 +303,17 @@ namespace DestroyerTest.Common.BorderGeneration
 
                     tasks.Insert(index + 4, new BorderCeilingHolesPass("Border Generation: Ceiling Continuity", 100f, Main.UnderworldLayer - (height() + 15)));
 
-                    tasks.Insert(index + 5, new BorderChutePass("Border Generation: Chutes", 100f, 2, 9));
+                    tasks.Insert(index + 5, new BorderLavaPass("Border Generation: Lava", 100f));
 
-                    
+                    tasks.Insert(index + 6, new BorderChutePass("Border Generation: Chutes", 100f, 2, 9));
 
-                    tasks.Insert(index + 7, new BorderMossPass("Border Generation: Midnight Moss", 100f, Main.UnderworldLayer - height(), Main.UnderworldLayer));
+                    tasks.Insert(index + 7, new BorderHellPocketPass("Border Generation: Hell Pockets", 100f, Main.UnderworldLayer, Main.UnderworldLayer - height(), Main.rand.Next(15, 35)));
 
-                    tasks.Insert(index + 8, new BorderVinePass("Border Generation: Midnight Moss Vines", 100f, Main.UnderworldLayer, Main.UnderworldLayer - height()));
+                    tasks.Insert(index + 8, new BorderMossPass("Border Generation: Midnight Moss", 100f, Main.UnderworldLayer - height(), Main.UnderworldLayer));
+
+                    tasks.Insert(index + 9, new BorderVinePass("Border Generation: Midnight Moss Vines", 100f, Main.UnderworldLayer, Main.UnderworldLayer - height()));
+                   
+                    tasks.Insert(index + 10, new BorderCoolingPass("Border Generation: Cooling", 100f, Main.UnderworldLayer - height(), Main.UnderworldLayer));
                 }
             }
         }
@@ -807,6 +813,135 @@ namespace DestroyerTest.Common.BorderGeneration
                                 }
                                 
                             }
+                        }
+                        else
+                        {
+                            continue;
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+
+    public class BorderHellPocketPass : GenPass
+    {
+        int num = 10;
+        int lowerBound = 0;
+        int upperBound = 0;
+        public BorderHellPocketPass(string name, float loadWeight, int LowerBound, int UpperBound, int numberofPockets) : base(name, loadWeight)
+        {
+            lowerBound = LowerBound;
+            upperBound = UpperBound;
+            num = numberofPockets;
+        }
+        protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+        {
+            for (int i = 0; i < num; i++)
+            {
+                Point origin = new Point(Main.rand.Next(20, Main.maxTilesX - 20), Main.rand.Next(upperBound, lowerBound));
+
+                
+                GenShapeActionPair BackWallGen = new GenShapeActionPair(new Shapes.Circle(6), new Actions.PlaceWall(WallID.ObsidianBackUnsafe));
+                WorldUtils.Gen(origin, BackWallGen);
+
+                GenShapeActionPair TileGen = new GenShapeActionPair(new Shapes.Circle(7), new Actions.SetTileKeepWall(TileID.Obsidian, true, true));
+                WorldUtils.Gen(origin, TileGen);
+
+                GenShapeActionPair Cavity = new GenShapeActionPair(new Shapes.Circle(5), new Actions.ClearTile(true));
+                WorldUtils.Gen(origin, Cavity);
+
+                GenShapeActionPair Lava = new GenShapeActionPair(new Shapes.Circle(Main.rand.Next(1, 5)), new Actions.SetLiquid(LiquidID.Lava));
+                WorldUtils.Gen(origin, Cavity);
+            }
+        }
+    }
+
+    public class BorderLavaPass : GenPass
+    {
+        public BorderLavaPass(string name, float loadWeight) : base(name, loadWeight)
+        {
+
+        }
+        protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+        {
+            
+
+            int[] intervals = Enumerable.Range(40, (Main.maxTilesX + 1) - 80).Where(i => i % 10 == 0).ToArray();
+            var system = ModContent.GetInstance<BorderTerrainGeneration>();
+
+            for (int j = 0; j < system.FloorY.Length; j++)
+            {
+                for (int i = 0; i < intervals.Length; i++)
+                {
+                    if (WorldGen.genRand.NextBool())
+                    {
+                        continue;
+                    }
+
+                    GenShapeActionPair Lava = new GenShapeActionPair(new Shapes.Circle(WorldGen.genRand.Next(1, 5)), new Actions.SetLiquid(LiquidID.Lava));
+
+                    int x = intervals[i];
+                    int y = j == 0 ? system.FloorY[j] : system.FloorY[j] - 20;
+
+                    WorldUtils.Gen(new Point(x, y), Lava);
+
+                }
+            }
+        }
+    }
+
+    public class BorderCoolingPass : GenPass
+    {
+        int lowerBound = 0;
+        int upperBound = 0;
+        public BorderCoolingPass(string name, float loadWeight, int UpperBound, int LowerBound) : base(name, loadWeight)
+        {
+            lowerBound = LowerBound;
+            upperBound = UpperBound;
+        }
+        protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+        {
+            var system = ModContent.GetInstance<BorderTerrainGeneration>();
+            int range = (lowerBound - upperBound);
+            int width = system.MossEndX - system.MossStartX;
+
+            bool IsShale(ushort type)
+            {
+                return type == ModContent.TileType<Tile_CarbonaceousShale>() || type == ModContent.TileType<Tile_CorruptCarbonaceousShale>() || type == ModContent.TileType<Tile_CrimsonCarbonaceousShale>() || type == ModContent.TileType<Tile_HallowCarbonaceousShale>();
+            }
+
+            bool IsMoss(ushort type)
+            {
+                return type == ModContent.TileType<MidnightMoss_CarbonaceousShale>() || type == ModContent.TileType<MidnightMoss_CorruptCarbonaceousShale>() || type == ModContent.TileType<MidnightMoss_CrimsonCarbonaceousShale>() || type == ModContent.TileType<MidnightMoss_HallowCarbonaceousShale>();
+            }
+
+            for (int i = 0; i < Main.maxTilesX; i++)
+            {
+                int x = i;
+
+
+                for (int j = 0; j < range; j++)
+                {
+                    int y = upperBound + j;
+
+                    Tile t = Main.tile[x, y];
+
+
+                    if (t.HasTile)
+                    {
+                        if ((IsMoss(t.TileType) || IsShale(t.TileType)) && !t.TopSlope && WorldGen.genRand.NextBool(220))
+                        {
+                            Tile above = Main.tile[x, y - 1];
+
+                            if (!above.HasTile)
+                            {
+                                //SoundEngine.PlaySound(DTAssetLib.ChargeBreak with { MaxInstances = 0 });
+                                WorldGen.PlaceObject(x, y - 1, ModContent.TileType<Tile_ChilledCube>(), true);
+                            }
+                            //WorldGen.Place1x2(x, y - 2, (ushort)ModContent.TileType<Tile_ChilledCube>(), 0);
+                            
                         }
                         else
                         {

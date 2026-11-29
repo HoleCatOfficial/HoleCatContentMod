@@ -35,12 +35,15 @@ namespace DestroyerTest.Content.BorderBiome.Tiles
             Main.tileBrick[Type] = true;
             Main.tileSolid[Type] = true;
             Main.tileLighted[Type] = true;
+            Main.tileLavaDeath[Type] = false;
+            Main.tileObsidianKill[Type] = true;
 
             TileID.Sets.Conversion.Moss[Type] = true;
             TileID.Sets.ResetsHalfBrickPlacementAttempt[Type] = false; // Prevents the existing tile from losing its half-brick status when this grass is placed over it.
             TileID.Sets.DoesntPlaceWithTileReplacement[Type] = true;
             TileID.Sets.ChecksForMerge[Type] = true;
-            //TileID.Sets.GrassNotKilledWhenSurrounded[Type] = true; // Would allow the tile to stay even when surrounded by solid tiles.
+           
+            TileID.Sets.GrassNotKilledWhenSurrounded[Type] = true; // Would allow the tile to stay even when surrounded by solid tiles.
             TileID.Sets.Infectable[Type] = true;
 
             DustType = ModContent.DustType<MidnightMossDust>();

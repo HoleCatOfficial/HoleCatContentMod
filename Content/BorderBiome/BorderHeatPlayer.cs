@@ -44,7 +44,7 @@ namespace DestroyerTest.Content.BorderBiome
             {
 
 
-                if (Player.InModBiome<Border>() || Player.ZoneUnderworldHeight)
+                if (Player.InModBiome<Border>() || Player.ZoneUnderworldHeight || Player.onFire)
                 {
                     if (CurrentHeat < MaxHeat)
                     {

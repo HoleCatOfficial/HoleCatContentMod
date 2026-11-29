@@ -70,6 +70,7 @@ namespace DestroyerTest.Content.Projectiles.Boss
         public float GlowMult = 1f;
         public override void AI()
         {
+            Projectile.ResetExcessTrailPoints();
             if (Projectile.scale < 1f)
             {
                 Projectile.scale += 0.05f;

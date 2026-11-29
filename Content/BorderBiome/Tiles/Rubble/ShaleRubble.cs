@@ -149,6 +149,7 @@ namespace DestroyerTest.Content.BorderBiome.Tiles.Rubble
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style3x2);
             TileObjectData.newTile.DrawYOffset = 2;
+            TileObjectData.newTile.StyleHorizontal = true;
             TileObjectData.addTile(Type);
 
             AddMapEntry(new Color(62, 77, 76));
