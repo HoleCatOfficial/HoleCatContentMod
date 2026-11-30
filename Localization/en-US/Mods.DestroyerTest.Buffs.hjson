@@ -531,3 +531,13 @@ VoidHeartBuff: {
 	DisplayName: Vision of Nil
 	Description: Your eyes reject what they see.
 }
+
+DeepChill: {
+	DisplayName: Deep Chill
+	Description: Mods.DestroyerTest.Buffs.DeepChill.Description
+}
+
+HeatExhaustion: {
+	DisplayName: Heat Exhaustion
+	Description: Mods.DestroyerTest.Buffs.HeatExhaustion.Description
+}

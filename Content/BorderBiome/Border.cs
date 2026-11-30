@@ -32,6 +32,8 @@ namespace DestroyerTest.Content.BorderBiome
         public override Color? BackgroundColor => base.BackgroundColor;
         public override string MapBackground => BackgroundPath;
 
+        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => ModContent.GetInstance<BorderBackgroundStyle>();
+
         public override bool IsBiomeActive(Player player)
         {
             bool b1 = ModContent.GetInstance<BorderTileCounts>().BlockCount > 100;

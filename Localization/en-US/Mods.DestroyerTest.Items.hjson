@@ -6005,3 +6005,8 @@ DarkWater: {
 	DisplayName: Dark Water
 	Tooltip: ""
 }
+
+ChillingPotion: {
+	DisplayName: Chilling Potion
+	Tooltip: ""
+}
