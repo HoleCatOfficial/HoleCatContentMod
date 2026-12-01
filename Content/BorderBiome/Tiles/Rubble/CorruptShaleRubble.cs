@@ -44,10 +44,12 @@ namespace DestroyerTest.Content.BorderBiome.Tiles.Rubble
             TileID.Sets.CorruptBiomeSight[Type] = true;
             TileID.Sets.CorruptCountCollection.Add(Type);
 
+            /*
             //To
             TileLoader.RegisterSimpleConversion(ModContent.TileType<ShaleRubble1x1Base>(), BiomeConversionID.Corruption, Type);
             //And fro
             TileLoader.RegisterConversion(Type, BiomeConversionID.Purity, ModContent.TileType<ShaleRubble1x1Base>());
+            */
         }
     }
 
@@ -111,10 +113,12 @@ namespace DestroyerTest.Content.BorderBiome.Tiles.Rubble
             TileID.Sets.CorruptBiomeSight[Type] = true;
             TileID.Sets.CorruptCountCollection.Add(Type);
 
+            /*
             //To
             TileLoader.RegisterSimpleConversion(ModContent.TileType<Shale2x1RubbleBase>(), BiomeConversionID.Corruption, Type);
             //And fro
             TileLoader.RegisterConversion(Type, BiomeConversionID.Purity, ModContent.TileType<Shale2x1RubbleBase>());
+            */
         }
     }
 
@@ -178,10 +182,12 @@ namespace DestroyerTest.Content.BorderBiome.Tiles.Rubble
             TileID.Sets.CorruptBiomeSight[Type] = true;
             TileID.Sets.CorruptCountCollection.Add(Type);
 
+            /*
             //To
             TileLoader.RegisterSimpleConversion(ModContent.TileType<Shale2x1RubbleBase>(), BiomeConversionID.Corruption, Type);
             //And fro
             TileLoader.RegisterConversion(Type, BiomeConversionID.Purity, ModContent.TileType<Shale2x1RubbleBase>());
+            */
         }
     }
 
