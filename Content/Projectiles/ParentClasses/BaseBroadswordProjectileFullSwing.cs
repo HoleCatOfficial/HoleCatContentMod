@@ -365,13 +365,16 @@ namespace DestroyerTest.Content.Projectiles.ParentClasses
         }
 
         public float RotationManualOffset = 0f;
+        Vector2 origin;
+        float rotationOffset;
+        SpriteEffects effects;
 
+        BroadswordDrawInformation DrawInfo = new();
         public override bool PreDraw(ref Color lightColor)
         {
 
-            Vector2 origin;
-            float rotationOffset;
-            SpriteEffects effects;
+            DrawInfo = new BroadswordDrawInformation() with { Origin = origin, Offset = rotationOffset, SpriteEffects = effects };
+
 
             Texture2D texture = TextureAssets.Projectile[Type].Value;
 
