@@ -88,6 +88,8 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
 
             SwordLine = new Line(player.Center, swordTip);
 
+            SweepColor = Main.DiscoColor;
+
             /*
             Vector2[] pt = SwordLine.GetPointsAlongLine(30);
             Vector2[] ppt = pt[15..30];

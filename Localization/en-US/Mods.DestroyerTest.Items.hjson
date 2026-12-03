@@ -4108,7 +4108,10 @@ Item_RiftStoneTorch: {
 }
 
 RiftCanister: {
-	Tooltip: ""
+	Tooltip:
+	'''
+	You are orbited by 6 damaging living shadow blobs that pierce once.
+	'''
 	DisplayName: Rift Canister
 }
 
@@ -4118,7 +4121,11 @@ Item_ShadeParticleBlock: {
 }
 
 CoronaBreaker: {
-	Tooltip: ""
+	Tooltip:
+	'''
+	Sweeps outwards, striking all in its path.
+	Hits create 2 homing Rift Stars.
+	'''
 	DisplayName: Corona Breaker
 }
 
@@ -5974,4 +5981,14 @@ VisionOfNil: {
 		You are surrounded by void clouds.
 		"Given tangible form, nothingness draws in all matter nearby. It can't help but do so."
 		'''
+}
+
+DreadCarver: {
+	DisplayName: Dread Carver
+	Tooltip:
+	'''
+	Lunges outwards in a sweep.
+	Gouges into enemies on hit, summoning a homing phantom.
+	
+	'''
 }

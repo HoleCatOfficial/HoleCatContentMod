@@ -1,9 +1,13 @@
 using System;
+using BreadLibrary.Core.Graphics.Particles;
+using BreadLibrary.Core.Graphics.Pixelation;
 using BreadLibrary.Core.Graphics.Spritebatch;
 using BreadLibrary.Core.Utilities;
 using DestroyerTest.Common;
 using DestroyerTest.Content.Dusts;
 using DestroyerTest.Content.MeleeWeapons.Flails;
+using DestroyerTest.Content.Particles;
+using DestroyerTest.Content.Projectiles.Weapon.Thrower;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using OpusLib;
@@ -66,6 +70,13 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
+            /*
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 60;
+            */
+
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 30;
             up = Main.rand.NextBool();
             //Randomizing the amplitude gives the best results for emulating the Solar Flare's behaviour.
             Amplitude = Main.rand.NextFloat(50f, 150f);
@@ -110,6 +121,7 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
         public Player Owner;
         public Line Body;
         public Vector2[] BodyPoints;
+        public Vector2[] OldBodyPoints;
         public const float MaxExtendDistance = 400f;
         float Amplitude;
 
@@ -121,21 +133,22 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
 
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 
-            BodyPoints = Body.GetPointsAlongLine(5);
+            OldBodyPoints = BodyPoints;
+            
 
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Body.GetLineRotation - MathHelper.PiOver2);
 
-            float Modifier = 0.02f * Owner.GetAttackSpeed(DamageClass.Melee);
+            float Modifier = 0.02f * Owner.GetTotalAttackSpeed(DamageClass.Melee);
             float Speed = 0.04f + Modifier;
 
-            Dust.NewDustPerfect(Projectile.Center, ModContent.DustType<ColorableNeonDust>(), Vector2.Zero, 0, ColorLib.Rift, 1f);
+            
          
             //Simple check for how far along we are in the usage of the item, but integral to the function.
             float Prog = Projectile.ai[2] / (float)Owner.itemTimeMax;
 
             //X bounces, as is seen in the Solar Flare. It goes from 0 to 1 to 0.
             //The Bakery conveniently has a utility for this, but once tmod 1.4.5 comes out, there is a utilitity of the same nature in the base game's code that will render it redundant.
-            float x = MathHelper.Lerp(10f, MaxExtendDistance * Owner.GetAttackSpeed<DTTrueMeleeClass>(), Utilities.Convert01To010(Prog));
+            float x = MathHelper.Lerp(10f, MaxExtendDistance * Owner.GetTotalAttackSpeed< DTTrueMeleeClass>(), Utilities.Convert01To010(Prog));
 
             //If only the amplitude was used, the flail would be parallel with the player's spine at the beginning and end of the swing.
             //This is because the amplitude is at its maximum positive and negative values at the beginning and end of the swing, respectively.
@@ -151,6 +164,21 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             Vector2 offset = new Vector2(x, y);
 
             Projectile.Center = Owner.MountedCenter + offset.RotatedBy(Owner.MountedCenter.AngleTo(Main.MouseWorld));
+
+            BodyPoints = Body.GetPointsAlongLine(5);
+
+            if (OldBodyPoints != null)
+            {
+                float length = MathHelper.Lerp(1f, 2f, Utilities.Convert01To010(Prog));
+                for (int i = 1; i < BodyPoints.Length; i++)
+                {
+                    
+
+                    HeatseekerSilohSpark spark = new();
+                    spark.PrepareSpark(BodyPoints[i], BodyPoints[i].DirectionTo(OldBodyPoints[i]), BodyPoints[i].AngleTo(OldBodyPoints[i]) + MathHelper.PiOver2, ColorLib.Rift, 0.5f, false, 20, SparkDrawMode.Additive, length);
+                    ParticleEngine.BehindProjectiles.Add(spark, PixelLayer.AboveTiles);
+                }
+            }
 
             if (Projectile.ai[2] > Owner.itemTimeMax)
             {
@@ -198,32 +226,13 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
         public bool Strike = false;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            //Opus.RadialSpreadDustRandom(DustID.FireworksRGB, 10, target.Center, 0, ColorLib.Rift, 1.3f, 3);
+            ImpactCracks cracks = new();
+            cracks.Prepare(target.Center, ColorLib.Rift, 1f);
+            ParticleEngine.BehindProjectiles.Add(cracks);
 
-            if (Strike)
-            {
-                return;
-            }
+            SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailTick with { Pitch = -0.2f, PitchVariance = 0.3f, MaxInstances = 0 }, target.Center);
 
-            if (Owner.HeldItem.ModItem is CoronaBreaker c)
-            {
-                c.hitcount++;
-                c.p += 0.3f;
-
-                if (c.hitcount < 4)
-                {
-                    SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailTick with { MaxInstances = 0, Pitch = c.p }, Projectile.Center);
-                }
-
-                if (c.hitcount >= 4)
-                {
-                    Opus.RadialSpreadProjectile(ModContent.ProjectileType<RiftStarFriendly>(), 3, Projectile.Center, Projectile.damage / 6, 2, 4, offset: Main.rand.NextFloat(MathHelper.TwoPi));
-                    SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailBurst with { MaxInstances = 0, PitchVariance = 0.4f }, Projectile.Center);
-                    c.hitcount = 0;
-                    c.p = 0f;
-                }
-            }
-            Strike = true;
+            Opus.RadialSpreadProjectileRandom(ModContent.ProjectileType<RiftStarFriendly>(), 2, target.Center, Projectile.damage / 2, 2, 8f);
         }
     }
 }

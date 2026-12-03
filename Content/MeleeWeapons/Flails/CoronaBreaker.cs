@@ -34,7 +34,7 @@ namespace DestroyerTest.Content.MeleeWeapons.Flails
             Item.noUseGraphic = true;
             Item.shoot = ModContent.ProjectileType<CoronaBreakerProjectile>();
             Item.shootSpeed = 12f;
-            Item.UseSound = DTAssetLib.SwordSounds.StandardSwing with { Pitch = 0.1f, PitchVariance = 0.2f};
+            Item.UseSound = DTAssetLib.SwordSounds.StandardSwing with { Pitch = 0.1f, PitchVariance = 0.5f};
             Item.rare = ModContent.RarityType<RiftRarity>();
             Item.value = Item.sellPrice(gold: 1, silver: 50);
             Item.DamageType = DamageClass.Melee;

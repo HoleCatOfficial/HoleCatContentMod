@@ -29,7 +29,7 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
             SweepColor = Color.Aquamarine;
             SweepHighlightColor = Color.White;
             WaitTimeMultiplier = 5f;
-            SwingSpeed = 0.3f;
+            SwingSpeed = 0.22f;
             Projectile.ArmorPenetration = 90;
 
             ScaleMult = 1.25f;
@@ -112,7 +112,7 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
 
             for (int i = 0; i < 4; i++)
             {
-                Main.EntitySpriteDraw(texture, (Projectile.Center + new Vector2(7f, 0f).RotatedBy((MathHelper.PiOver2 * i) + rot)) - Main.screenPosition, null, ColorLib.CelestialGradient with { A = 0 } * 0.5f * Projectile.Opacity, (Projectile.rotation + DrawInfo.Offset) + RotationManualOffset, DrawInfo.Origin, (Projectile.scale * TungstenEnchantAdjustment), DrawInfo.SpriteEffects, 0);
+                Main.EntitySpriteDraw(texture, (Projectile.Center + new Vector2(4f * Projectile.scale, 0f).RotatedBy((MathHelper.PiOver2 * i) + rot)) - Main.screenPosition, null, ColorLib.CelestialGradient with { A = 0 } * 0.5f * Projectile.Opacity, (Projectile.rotation + DrawInfo.Offset) + RotationManualOffset, DrawInfo.Origin, (Projectile.scale * TungstenEnchantAdjustment), DrawInfo.SpriteEffects, 0);
             }
         }
         public override void DrawOverBlade()
