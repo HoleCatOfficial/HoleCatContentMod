@@ -1,7 +1,13 @@
 using System;
+using BreadLibrary.Core.Graphics.Particles;
+using BreadLibrary.Core.Graphics.Pixelation;
+using BreadLibrary.Core.Graphics.Spritebatch;
+using BreadLibrary.Core.Utilities;
 using DestroyerTest.Common;
 using DestroyerTest.Content.Dusts;
 using DestroyerTest.Content.MeleeWeapons.Flails;
+using DestroyerTest.Content.Particles;
+using DestroyerTest.Content.Projectiles.Weapon.Thrower;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using OpusLib;
@@ -14,10 +20,33 @@ using Terraria.ModLoader;
 
 namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
 {
+    /*
+    __/\\\________/\\\______/\\\_        
+     _\/\\\_____/\\\//___/\\\\\\\_       
+      _\/\\\__/\\\//_____\/////\\\_      
+       _\/\\\\\\//\\\_________\/\\\_     
+        _\/\\\//_\//\\\________\/\\\_    
+         _\/\\\____\//\\\_______\/\\\_   
+          _\/\\\_____\//\\\______\/\\\_  
+           _\/\\\______\//\\\_____\/\\\_ 
+            _\///________\///______\///_  
+    https://symboldb.org/font-generator/big/
+    */
+
+    //This is, in my honest opinion, one of the prime offenders for vibe-coding.
+    //I could not tell you with any certainty what this projectile did in its last version.
+    //Attempts were made in the process of redoing this to utilize Lissajous curves and to try and manufacture a sine value from amplitude and time alone.
+    //They all ended up in faliure, and I was fetting rather frustrated when it dawned on me.
+    //I can just make the projectile last one usage of the item and use a sine bounce utility.
+
+
     public class CoronaBreakerProjectile : ModProjectile
     {
         public override string Texture => DTUtils.NoTexture;
         public string AssetRoot = "DestroyerTest/Content/Projectiles/Weapon/Melee/Flail";
+
+        //If you haven't already observed on the example mod, it's a good idea to load textures you need once instead of every draw.
+        //I rarely see this done, unfortunately, so I don't do it much myself.
         public static Asset<Texture2D> Head;
         public static Asset<Texture2D> Handle;
         public static Asset<Texture2D> Chain;
@@ -32,6 +61,8 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             Segment2 = ModContent.Request<Texture2D>($"{AssetRoot}/CoronaBreakerSegment2");
         }
 
+
+        bool up = false;
         public override void SetDefaults()
         {
             Projectile.width = 24;
@@ -39,41 +70,41 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
+            /*
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 60;
+            */
+
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 30;
+            up = Main.rand.NextBool();
+            //Randomizing the amplitude gives the best results for emulating the Solar Flare's behaviour.
+            Amplitude = Main.rand.NextFloat(50f, 150f);
         }
 
         public void DrawChain()
         {
-            //Linear wrapping of the chain texture for seamless drawing.
-            Vector2 Start = (Body.Start + (Body.GetLineRotation.ToRotationVector2() * 20));
-            Vector2 chainDirection = Body.End - Start;
-            float chainDistance = chainDirection.Length();
-            chainDirection.Normalize();
-
             SpriteBatch spriteBatch = Main.spriteBatch;
+            var Cap = spriteBatch.Capture();
             spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearWrap, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            Cap.SamplerState = SamplerState.PointWrap;
 
-            int chainSegments = (int)(chainDistance / Chain.Value.Height);
-            for (int i = 0; i < chainSegments; i++)
-            {
-                Vector2 position = Start + chainDirection * (i * Chain.Value.Height);
-                Main.EntitySpriteDraw(Chain.Value, position - Main.screenPosition, null, Color.White, chainDirection.ToRotation() + MathHelper.PiOver2, new Vector2(Chain.Value.Width / 2, 0), Projectile.scale, SpriteEffects.None);
-            }
-
-            spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-        }
-
-        public override bool PreDrawExtras()
-        {
-            DrawChain();
-            return true;
+            spriteBatch.Begin(Cap);
+            spriteBatch.Draw(Chain.Value, Body.Start - Main.screenPosition, new Rectangle(0, 0, Chain.Value.Width, (int)Body.GetLineLength), Color.White, Body.GetLineRotation - MathHelper.PiOver2, new Vector2(Chain.Value.Width, 0f) / 2, new Vector2(1f, 1f), SpriteEffects.None, 0);
+            spriteBatch.ResetToDefault();
         }
 
         public override bool PreDraw(ref Color lightColor)
         {
+            DrawChain();
+
             Opus.StartSpriteBatchWithBlending(Main.spriteBatch, BlendState.Additive, SpriteSortMode.Immediate);
-            Opus.DrawGlowOnProj(Projectile, ColorLib.Rift, false, 0);
+            
+            for (int i = 1; i < BodyPoints.Length; i++)
+            {
+                Main.EntitySpriteDraw(DTAssetLib.PointGlowPreMultiplied.Value, BodyPoints[i] - Main.screenPosition, null, ColorLib.Rift, 0f, DTAssetLib.PointGlowPreMultiplied.Value.Size() / 2, Projectile.scale * 2f, SpriteEffects.None);
+            }
+
             Opus.ReturnToDefaultDrawing(Main.spriteBatch);
 
             Main.EntitySpriteDraw(Handle.Value, (Body.Start + (Body.GetLineRotation.ToRotationVector2() * 20)) - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Handle.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
@@ -82,29 +113,17 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             Main.EntitySpriteDraw(Segment1.Value, BodyPoints[1] - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Segment1.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
             Main.EntitySpriteDraw(Segment2.Value, BodyPoints[4] - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Segment2.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
             Main.EntitySpriteDraw(Segment1.Value, BodyPoints[3] - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Segment1.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
-            Main.EntitySpriteDraw(Head.Value, Projectile.Center - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Head.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
+            Main.EntitySpriteDraw(Head.Value, Body.End - Main.screenPosition, null, Color.White, Body.GetLineRotation + MathHelper.PiOver2, Head.Value.Size() / 2, Projectile.scale, SpriteEffects.None);
             return false;
         }
 
 
         public Player Owner;
-        public Player ItemCheckOwner;
-        public override bool PreAI()
-        {
-            ItemCheckOwner = Main.player[Projectile.owner];
-            bool HasWeapon = (ItemCheckOwner.HeldItem.type == ModContent.ItemType<CoronaBreaker>());
-            return HasWeapon;
-        }
-
         public Line Body;
         public Vector2[] BodyPoints;
-
+        public Vector2[] OldBodyPoints;
         public const float MaxExtendDistance = 400f;
-
-        private float arcT;
-        private float baseAngle;
-
-        public int AttackType => (int)Projectile.ai[1];
+        float Amplitude;
 
         public override void AI()
         {
@@ -114,45 +133,54 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
 
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
 
-            BodyPoints = Body.GetPointsAlongLine(5);
+            OldBodyPoints = BodyPoints;
+            
 
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Body.GetLineRotation - MathHelper.PiOver2);
 
-            float Modifier = 0.02f * Owner.GetAttackSpeed(DamageClass.Melee);
+            float Modifier = 0.02f * Owner.GetTotalAttackSpeed(DamageClass.Melee);
             float Speed = 0.04f + Modifier;
 
-            Dust.NewDustPerfect(Projectile.Center, ModContent.DustType<ColorableNeonDust>(), Vector2.Zero, 0, ColorLib.Rift, 1f);
-            //PRTLoader.NewParticle(PRTLoader.GetParticleID<SparkParticleNoGravity>(), Projectile.Center, Projectile.velocity * 0.05f, ColorLib.Rift, 0.5f, ai1: 2);
+            
+         
+            //Simple check for how far along we are in the usage of the item, but integral to the function.
+            float Prog = Projectile.ai[2] / (float)Owner.itemTimeMax;
 
+            //X bounces, as is seen in the Solar Flare. It goes from 0 to 1 to 0.
+            //The Bakery conveniently has a utility for this, but once tmod 1.4.5 comes out, there is a utilitity of the same nature in the base game's code that will render it redundant.
+            float x = MathHelper.Lerp(10f, MaxExtendDistance * Owner.GetTotalAttackSpeed< DTTrueMeleeClass>(), Utilities.Convert01To010(Prog));
 
-            foreach (Vector2 p in BodyPoints)
+            //If only the amplitude was used, the flail would be parallel with the player's spine at the beginning and end of the swing.
+            //This is because the amplitude is at its maximum positive and negative values at the beginning and end of the swing, respectively.
+            //By reducing the amplitude by 90% at the beginning and end, we get that nice sweeping arc.
+            float useAmp = MathHelper.Lerp(Amplitude * 0.1f, Amplitude, Utilities.Convert01To010(Prog));
+
+            //The Y was the simplest, since when looked at individually, it's just a linear incrementation or decrementation.
+            //Though of course, for correct functionality, Linear Interpolation is used.
+            //Upward swings are perfectly mirrored, so simply inverting the beginning and end values is all that needs to be done.
+            float y = up ? MathHelper.Lerp(-useAmp, useAmp, Prog) : MathHelper.Lerp(useAmp, -useAmp, Prog);
+
+            //I find it really satisfying to be able to pack so much math into a single line. It's so clean.
+            Vector2 offset = new Vector2(x, y);
+
+            Projectile.Center = Owner.MountedCenter + offset.RotatedBy(Owner.MountedCenter.AngleTo(Main.MouseWorld));
+
+            BodyPoints = Body.GetPointsAlongLine(5);
+
+            if (OldBodyPoints != null)
             {
-                if (p != BodyPoints[0] && p != BodyPoints[5])
+                float length = MathHelper.Lerp(1f, 2f, Utilities.Convert01To010(Prog));
+                for (int i = 1; i < BodyPoints.Length; i++)
                 {
-                    Dust.NewDustPerfect(p, ModContent.DustType<ColorableNeonDust>(), Vector2.Zero, 0, ColorLib.Rift, 1f);
+                    
+
+                    HeatseekerSilohSpark spark = new();
+                    spark.PrepareSpark(BodyPoints[i], BodyPoints[i].DirectionTo(OldBodyPoints[i]), BodyPoints[i].AngleTo(OldBodyPoints[i]) + MathHelper.PiOver2, ColorLib.Rift, 0.5f, false, 20, SparkDrawMode.Additive, length);
+                    ParticleEngine.BehindProjectiles.Add(spark, PixelLayer.AboveTiles);
                 }
             }
 
-            if (arcT == 0f)
-            {
-                baseAngle = (Main.MouseWorld - Owner.Center).ToRotation();
-            }
-
-            arcT += Speed;
-            arcT = MathHelper.Clamp(arcT, 0f, 1f);
-            float radius = (float)Math.Sin(arcT * MathHelper.Pi) * MaxExtendDistance;
-
-            float sweepAngle = MathHelper.ToRadians(90f);
-
-            float sweepDir = AttackType == 2 ? -1f : 1f;
-
-            float angle = baseAngle + sweepDir * MathHelper.Lerp(-sweepAngle / 2f, sweepAngle / 2f, arcT);
-
-            Vector2 targetPos = Owner.Center + angle.ToRotationVector2() * radius;
-
-            Projectile.velocity = (targetPos - Projectile.Center) * 0.35f;
-
-            if (arcT >= 1f)
+            if (Projectile.ai[2] > Owner.itemTimeMax)
             {
                 Projectile.Kill();
             }
@@ -194,35 +222,17 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee.Flail
             return false;
         }
 
+        //I may rework this because I don't like the functionality of the item as-is.
         public bool Strike = false;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Opus.RadialSpreadDustRandom(DustID.FireworksRGB, 10, target.Center, 0, ColorLib.Rift, 1.3f, 3);
+            ImpactCracks cracks = new();
+            cracks.Prepare(target.Center, ColorLib.Rift, 1f);
+            ParticleEngine.BehindProjectiles.Add(cracks);
 
-            if (Strike)
-            {
-                return;
-            }
+            SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailTick with { Pitch = -0.2f, PitchVariance = 0.3f, MaxInstances = 0 }, target.Center);
 
-            if (Owner.HeldItem.ModItem is CoronaBreaker c)
-            {
-                c.hitcount++;
-                c.p += 0.3f;
-
-                if (c.hitcount < 4)
-                {
-                    SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailTick with { MaxInstances = 0, Pitch = c.p }, Projectile.Center);
-                }
-
-                if (c.hitcount >= 4)
-                {
-                    Opus.RadialSpreadProjectile(ModContent.ProjectileType<RiftStarFriendly>(), 3, Projectile.Center, Projectile.damage / 6, 2, 4, offset: Main.rand.NextFloat(MathHelper.TwoPi));
-                    SoundEngine.PlaySound(DTAssetLib.Charge.RiftFlailBurst with { MaxInstances = 0, PitchVariance = 0.4f }, Projectile.Center);
-                    c.hitcount = 0;
-                    c.p = 0f;
-                }
-            }
-            Strike = true;
+            Opus.RadialSpreadProjectileRandom(ModContent.ProjectileType<RiftStarFriendly>(), 2, target.Center, Projectile.damage / 2, 2, 8f);
         }
     }
 }

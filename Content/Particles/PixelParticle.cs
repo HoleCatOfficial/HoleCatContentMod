@@ -115,8 +115,9 @@ namespace DestroyerTest.Content.Particles
         {
             float Progress = (float)Lifetime / MaxLifetime;
             Lifetime++;
-            position += velocity;
 
+            position += Player.velocity;
+            position += velocity;
 
 
 

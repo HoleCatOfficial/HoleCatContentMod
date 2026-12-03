@@ -22,6 +22,21 @@ using Terraria.ModLoader;
 
 namespace DestroyerTest.Content.Projectiles.ParentClasses
 {
+    public struct BroadswordDrawInformation
+    {
+        public float Offset;
+        public SpriteEffects SpriteEffects;
+        public Vector2 Origin;
+
+        //Should the constructor look like this??
+        //Ive never worked with structures before.
+        public BroadswordDrawInformation(float offset, SpriteEffects spriteEffects, Vector2 origin)
+        {
+            Offset = offset;
+            SpriteEffects = spriteEffects;
+            Origin = origin;
+        }
+    }
 
     public abstract class BaseBroadswordProjectile : ModProjectile, IDrawPixelated
     {
@@ -465,21 +480,23 @@ namespace DestroyerTest.Content.Projectiles.ParentClasses
         }
 
         public float RotationManualOffset = 0f;
+        Vector2 origin;
+        float rotationOffset;
+        SpriteEffects effects;
 
-
-
+        public BroadswordDrawInformation DrawInfo = new();
         public override bool PreDraw(ref Color lightColor)
         {
+            DrawInfo = new BroadswordDrawInformation() { Origin = origin, Offset = rotationOffset, SpriteEffects = effects };
 
-            Vector2 origin;
-            float rotationOffset;
-            SpriteEffects effects;
 
             Texture2D texture = TextureAssets.Projectile[Type].Value;
 
             //I swear to FUCKING GOD.
             //dont touch this shit.
             //FUCK ROTATIONS DUDE.
+
+            //12/1/26 hehehe :3 me from 6 months ago was in the trenches
 
             if (LastSwing == -1)
             {

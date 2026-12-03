@@ -9,6 +9,8 @@ using Terraria.ModLoader;
 
 namespace DestroyerTest.Common
 {
+    [JITWhenModsEnabled(DTCrossMod.CallOfVoidName)]
+    [ExtendsFromMod(DTCrossMod.CallOfVoidName)]
     public class CallOfVoidThrowerItem : GlobalItem
     {
         public override void SetDefaults(Item entity)
@@ -69,6 +71,8 @@ namespace DestroyerTest.Common
         }
     }
 
+    [JITWhenModsEnabled(DTCrossMod.CallOfVoidName)]
+    [ExtendsFromMod(DTCrossMod.CallOfVoidName)]
     public class CallOfVoidThrowerProjectile : GlobalProjectile
     {
         public override void SetDefaults(Projectile entity)

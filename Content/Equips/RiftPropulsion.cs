@@ -69,14 +69,11 @@ namespace DestroyerTest.Content.Equips
 
     public class RiftPropulsionDash : ModPlayer
     {
+        public bool Active = false;
         bool HasRiftPropulsionEquipped()
         {
-            for (int i = 3; i < 8; i++) // Accessory slots (vanilla)
-            {
-                if (Player.armor[i].type == ModContent.ItemType<RiftPropulsion>())
-                    return true;
-            }
-            return false;
+          
+            return Active;
         }
         // These indicate what direction is what in the timer arrays used
         public const int DashDown = 0;

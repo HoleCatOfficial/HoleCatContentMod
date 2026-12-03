@@ -182,11 +182,14 @@ namespace DestroyerTest.Common
 
         public static ModItem GetItem(Mod mod, string itemName)
         {
-            if (ModLoader.HasMod(mod.Name))
+            if (mod is not null)
             {
-                if (mod.TryFind(itemName, out ModItem item))
+                if (ModLoader.HasMod(mod.Name))
                 {
-                    return item;
+                    if (mod.TryFind(itemName, out ModItem item))
+                    {
+                        return item;
+                    }
                 }
             }
 
@@ -195,24 +198,29 @@ namespace DestroyerTest.Common
 
         public static ModProjectile GetProjectile(Mod mod, string projName)
         {
-            if (ModLoader.HasMod(mod.Name))
+            if (mod is not null)
             {
-                if (mod.TryFind(projName, out ModProjectile proj))
+                if (ModLoader.HasMod(mod.Name))
                 {
-                    return proj;
+                    if (mod.TryFind(projName, out ModProjectile proj))
+                    {
+                        return proj;
+                    }
                 }
             }
-
             return null;
         }
 
         public static ModNPC GetNPC(Mod mod, string npcName)
         {
-            if (ModLoader.HasMod(mod.Name))
+            if (mod is not null)
             {
-                if (mod.TryFind(npcName, out ModNPC npc))
+                if (ModLoader.HasMod(mod.Name))
                 {
-                    return npc;
+                    if (mod.TryFind(npcName, out ModNPC npc))
+                    {
+                        return npc;
+                    }
                 }
             }
 

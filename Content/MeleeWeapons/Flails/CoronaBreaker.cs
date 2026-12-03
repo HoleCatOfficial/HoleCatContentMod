@@ -1,3 +1,4 @@
+using DestroyerTest.Common;
 using DestroyerTest.Content.Projectiles.Weapon.Melee.Flail;
 using DestroyerTest.Content.Resources;
 using DestroyerTest.Content.Tiles.RiftConfigurator;
@@ -24,8 +25,8 @@ namespace DestroyerTest.Content.MeleeWeapons.Flails
         public override void SetDefaults()
         {
             Item.useStyle = ItemUseStyleID.Shoot;
-            Item.useAnimation = 30;
-            Item.useTime = 30;
+            Item.useAnimation = 20;
+            Item.useTime = 20;
             Item.knockBack = 5.5f;
             Item.width = 66;
             Item.height = 46;
@@ -33,7 +34,7 @@ namespace DestroyerTest.Content.MeleeWeapons.Flails
             Item.noUseGraphic = true;
             Item.shoot = ModContent.ProjectileType<CoronaBreakerProjectile>();
             Item.shootSpeed = 12f;
-            Item.UseSound = SoundID.Item71;
+            Item.UseSound = DTAssetLib.SwordSounds.StandardSwing with { Pitch = 0.1f, PitchVariance = 0.5f};
             Item.rare = ModContent.RarityType<RiftRarity>();
             Item.value = Item.sellPrice(gold: 1, silver: 50);
             Item.DamageType = DamageClass.Melee;

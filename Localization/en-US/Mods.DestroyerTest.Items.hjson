@@ -4108,7 +4108,7 @@ Item_RiftStoneTorch: {
 }
 
 RiftCanister: {
-	Tooltip: ""
+	Tooltip: You are orbited by 6 damaging living shadow blobs that pierce once.
 	DisplayName: Rift Canister
 }
 
@@ -4118,7 +4118,11 @@ Item_ShadeParticleBlock: {
 }
 
 CoronaBreaker: {
-	Tooltip: ""
+	Tooltip:
+		'''
+		Sweeps outwards, striking all in its path.
+		Hits create 2 homing Rift Stars.
+		'''
 	DisplayName: Corona Breaker
 }
 
@@ -5976,37 +5980,12 @@ VisionOfNil: {
 		'''
 }
 
-MidnightMossWand: {
-	DisplayName: Midnight Moss Wand
-	Tooltip: ""
-}
+DreadCarver: {
+	DisplayName: Dread Carver
+	Tooltip:
+		'''
+		Lunges outwards in a sweep.
+		Gouges into enemies on hit, summoning a homing phantom.
 
-Item_CarbonaceousShale: {
-	DisplayName: Item_ Carbonaceous Shale
-	Tooltip: ""
-}
-
-Item_CorruptCarbonaceousShale: {
-	DisplayName: Item_ Corrupt Carbonaceous Shale
-	Tooltip: ""
-}
-
-Item_CrimsonCarbonaceousShale: {
-	DisplayName: Item_ Crimson Carbonaceous Shale
-	Tooltip: ""
-}
-
-Item_HallowCarbonaceousShale: {
-	DisplayName: Item_ Hallow Carbonaceous Shale
-	Tooltip: ""
-}
-
-DarkWater: {
-	DisplayName: Dark Water
-	Tooltip: ""
-}
-
-ChillingPotion: {
-	DisplayName: Chilling Potion
-	Tooltip: ""
+		'''
 }

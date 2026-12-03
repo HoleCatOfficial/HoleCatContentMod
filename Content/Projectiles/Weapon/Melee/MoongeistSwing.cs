@@ -29,7 +29,7 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
             SweepColor = Color.Aquamarine;
             SweepHighlightColor = Color.White;
             WaitTimeMultiplier = 5f;
-            SwingSpeed = 0.3f;
+            SwingSpeed = 0.22f;
             Projectile.ArmorPenetration = 90;
 
             ScaleMult = 1.25f;
@@ -105,52 +105,14 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
         float rot = 0f;
         public override void DrawUnderBlade()
         {
-            Vector2 origin;
-            float rotationOffset;
-            SpriteEffects effects;
 
             Texture2D texture = TextureAssets.Projectile[Type].Value;
-
-            //I swear to FUCKING GOD.
-            //dont touch this shit.
-            //FUCK ROTATIONS DUDE.
-
-            if (LastSwing == -1)
-            {
-                if (Projectile.spriteDirection > 0)
-                {
-                    origin = new Vector2(0, texture.Height);
-                    effects = SpriteEffects.None;
-                    rotationOffset = MathHelper.ToRadians(45f);
-                }
-                else
-                {
-                    origin = new Vector2(0, texture.Height);
-                    effects = SpriteEffects.None;
-                    rotationOffset = MathHelper.ToRadians(45f);
-                }
-            }
-            else
-            {
-                if (Projectile.spriteDirection > 0)
-                {
-                    origin = new Vector2(texture.Width, texture.Height);
-                    effects = SpriteEffects.FlipHorizontally;
-                    rotationOffset = MathHelper.ToRadians(135f);
-                }
-                else
-                {
-                    origin = new Vector2(texture.Width, texture.Height);
-                    effects = SpriteEffects.FlipHorizontally;
-                    rotationOffset = MathHelper.ToRadians(135f);
-                }
-            }
 
             rot += 0.1f;
 
             for (int i = 0; i < 4; i++)
             {
-                Main.EntitySpriteDraw(texture, (Projectile.Center + new Vector2(7f, 0f).RotatedBy((MathHelper.PiOver2 * i) + rot)) - Main.screenPosition, null, ColorLib.CelestialGradient with { A = 0 } * 0.5f * Projectile.Opacity, (Projectile.rotation + rotationOffset) + RotationManualOffset, origin, (Projectile.scale * TungstenEnchantAdjustment), effects, 0);
+                Main.EntitySpriteDraw(texture, (Projectile.Center + new Vector2(4f * Projectile.scale, 0f).RotatedBy((MathHelper.PiOver2 * i) + rot)) - Main.screenPosition, null, ColorLib.CelestialGradient with { A = 0 } * 0.5f * Projectile.Opacity, (Projectile.rotation + DrawInfo.Offset) + RotationManualOffset, DrawInfo.Origin, (Projectile.scale * TungstenEnchantAdjustment), DrawInfo.SpriteEffects, 0);
             }
         }
         public override void DrawOverBlade()

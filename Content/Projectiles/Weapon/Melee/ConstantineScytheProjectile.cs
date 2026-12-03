@@ -143,46 +143,12 @@ namespace DestroyerTest.Content.Projectiles.Weapon.Melee
 
             Texture2D EyeTex = ModContent.Request<Texture2D>(Texture + "_Eye").Value;
 
-            Vector2 origin;
-            float rotationOffset;
-            SpriteEffects effects;
-
-            if (LastSwing == -1)
-            {
-                if (Projectile.spriteDirection > 0)
-                {
-                    origin = new Vector2(0, EyeTex.Height);
-                    effects = SpriteEffects.None;
-                    rotationOffset = MathHelper.ToRadians(45f);
-                }
-                else
-                {
-                    origin = new Vector2(0, EyeTex.Height);
-                    effects = SpriteEffects.None;
-                    rotationOffset = MathHelper.ToRadians(45f);
-                }
-            }
-            else
-            {
-                if (Projectile.spriteDirection > 0)
-                {
-                    origin = new Vector2(EyeTex.Width, EyeTex.Height);
-                    effects = SpriteEffects.FlipHorizontally;
-                    rotationOffset = MathHelper.ToRadians(135f);
-                }
-                else
-                {
-                    origin = new Vector2(EyeTex.Width, EyeTex.Height);
-                    effects = SpriteEffects.FlipHorizontally;
-                    rotationOffset = MathHelper.ToRadians(135f);
-                }
-            }
 
             Vector2 ribbonPointFromTex = new Vector2(43, 14);
-            Vector2 localOffset = ribbonPointFromTex - origin;
+            Vector2 localOffset = ribbonPointFromTex - DrawInfo.Origin;
 
-            RibbonStart = Projectile.Center + (localOffset * Projectile.scale).RotatedBy(Projectile.rotation + rotationOffset + RotationManualOffset);
-            Main.EntitySpriteDraw(EyeTex, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Lighting.GetSubLight(Projectile.Center).ToColor()) * Projectile.Opacity, (Projectile.rotation + rotationOffset) + RotationManualOffset, origin, Projectile.scale, effects, 0);
+            RibbonStart = Projectile.Center + (localOffset * Projectile.scale).RotatedBy(Projectile.rotation + DrawInfo.Offset + RotationManualOffset);
+            Main.EntitySpriteDraw(EyeTex, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Lighting.GetSubLight(Projectile.Center).ToColor()) * Projectile.Opacity, (Projectile.rotation + DrawInfo.Offset) + RotationManualOffset, DrawInfo.Origin, Projectile.scale, DrawInfo.SpriteEffects, 0);
         }
 
 
