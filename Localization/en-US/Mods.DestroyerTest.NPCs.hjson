@@ -421,3 +421,7 @@ Glutton: {
 		It hunts only by scent, and has an endless appetite for flesh of any kind.
 		'''
 }
+
+BehemothBody.DisplayName: Behemoth Body
+BehemothHead.DisplayName: Behemoth Head
+BehemothTail.DisplayName: Behemoth Tail

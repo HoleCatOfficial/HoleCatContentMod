@@ -69,6 +69,8 @@ namespace DestroyerTest.Content.Entities
         /// </summary>
         public NPC FollowerNPC => SegmentType == WormSegmentType.Tail ? null : Main.npc[(int)NPC.ai[0]];
 
+        public float AdditionalFollowDistance = 0;
+
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position)
         {
             return SegmentType == WormSegmentType.Head ? null : false;
@@ -454,22 +456,28 @@ namespace DestroyerTest.Content.Entities
             }
         }
 
+
+        public bool ShouldPlayDigSound = true;
         private void HeadAI_Movement_PlayDigSounds(float length)
         {
-            if (NPC.soundDelay == 0)
+            if (ShouldPlayDigSound)
             {
-                // Play sounds quicker the closer the NPC is to the target location
-                float num1 = length / 40f;
+                if (NPC.soundDelay == 0)
+                {
+                    // Play sounds quicker the closer the NPC is to the target location
+                    float num1 = length / 40f;
 
-                if (num1 < 10)
-                    num1 = 10f;
+                    if (num1 < 10)
+                        num1 = 10f;
 
-                if (num1 > 20)
-                    num1 = 20f;
+                    if (num1 > 20)
+                        num1 = 20f;
 
-                NPC.soundDelay = (int)num1;
+                    NPC.soundDelay = (int)num1;
 
-                SoundEngine.PlaySound(SoundID.WormDig, NPC.position);
+
+                    SoundEngine.PlaySound(SoundID.WormDig, NPC.position);
+                }
             }
         }
 
@@ -578,6 +586,7 @@ namespace DestroyerTest.Content.Entities
     {
         public sealed override WormSegmentType SegmentType => WormSegmentType.Body;
 
+        
         internal override void BodyTailAI()
         {
             CommonAI_BodyTail(this);
@@ -616,7 +625,7 @@ namespace DestroyerTest.Content.Entities
                 // We also get the length of the direction vector.
                 float length = (float)Math.Sqrt(dirX * dirX + dirY * dirY);
                 // We calculate a new, correct distance.
-                float dist = (length - worm.NPC.width) / length;
+                float dist = (length - (worm.NPC.width + worm.AdditionalFollowDistance)) / length;
                 float posX = dirX * dist;
                 float posY = dirY * dist;
 
