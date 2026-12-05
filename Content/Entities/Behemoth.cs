@@ -1,4 +1,6 @@
 ﻿using System.IO;
+using BreadLibrary.Core.ScreenShake;
+using BreadLibrary.Core.Utilities;
 using DestroyerTest.Common;
 using DestroyerTest.Common.BorderGeneration;
 using DestroyerTest.Common.NPC_Folder;
@@ -22,8 +24,8 @@ using Terraria.ModLoader;
 
 namespace DestroyerTest.Content.Entities
 {
-    // These three class showcase usage of the WormHead, WormBody and WormTail classes from Worm.cs
-    internal class BehemothHead : WormHead
+    [AutoloadBossHead]
+    public class BehemothHead : WormHead
     {
         public override int BodyType => ModContent.NPCType<BehemothBody>();
 
@@ -41,6 +43,7 @@ namespace DestroyerTest.Content.Entities
                 PortraitPositionYOverride = 12f
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(NPC.type, drawModifier);
+
         }
 
         public override void SetDefaults()
@@ -56,7 +59,12 @@ namespace DestroyerTest.Content.Entities
             NPC.lavaImmune = true;
             NPC.aiStyle = -1;
             ShouldPlayDigSound = false;
-            
+            NPC.damage = 2000;
+        }
+
+        public override void BossHeadRotation(ref float rotation)
+        {
+            rotation = NPC.rotation;
         }
 
 
@@ -99,17 +107,78 @@ namespace DestroyerTest.Content.Entities
         internal static void CommonWormInit(Worm worm)
         {
             // These two properties handle the movement of the worm
-            worm.MoveSpeed = 14f;
+            
+            worm.MoveSpeed = 30f;
             worm.Acceleration = 0.1f;
         }
 
+        int direction = 1;
+
+        int upDown = 1;
+
+        float Xamt = 0f;
+        float Yamt = 0f;
+
         public override void AI()
         {
+            //Ideal result: Worm performs a figure 8 around the alotted ribbon of the world.
+            //Actual result: targeting position gets stuck at either end instead of flipping.
+            
+            (int, int) bounds = (500, (Main.maxTilesX - 500));
+            (int, int) boundsY = ((Main.UnderworldLayer - (ModContent.GetInstance<BorderTerrainGeneration>().height())) + 40, (Main.UnderworldLayer - 40));
 
-            int XTarg = (int)Opus.Sine(40, (Main.maxTilesX - 40), 0.0001f);
+            //This is done through linear interpolation because I tried sine and hit had issues of slowing down at both ends, as sine does.
+            //Since this is just a target that the worm follows, slowing it down only makes the worm stall on either side of the world.
+           
 
 
-            int YTarg = (int)Opus.Sine((Main.UnderworldLayer - ModContent.GetInstance<BorderTerrainGeneration>().height()), (Main.UnderworldLayer), 0.000001f);
+
+            //direction is like usual. 1 is right, -1 is left.
+            if (direction == 1)
+            {
+                Xamt += 0.00005f;
+
+                //Flip and go the other way when the endpoint is hit.
+                if (Xamt >= 1f)
+                {
+                    direction = -1;
+                }
+            }
+            else
+            {
+                Xamt -= 0.00005f;
+
+                //Flip again to start over.
+                if (Xamt <= 0.00005f)
+                {
+                    direction = 1;
+                }
+            }
+
+            //The same is done for the Y. 1 is down, -1 is up.
+            if (upDown == 1)
+            {
+                Yamt += 0.00005f;
+
+                if (Yamt >= 1f)
+                {
+                    upDown = -1;
+                }
+            }
+            else
+            {
+                Yamt -= 0.00005f;
+
+                if (Yamt <= 0.00005f)
+                {
+                    upDown = 1;
+                }
+            }
+
+            NPC.boss = true;
+
+            int XTarg = (int)MathHelper.Lerp(bounds.Item1, bounds.Item2, Xamt);
+            int YTarg = (int)MathHelper.Lerp(boundsY.Item1, boundsY.Item2, Yamt);
 
             Point Targ = new Point(XTarg, YTarg);
             Vector2 targetPos = Targ.ToWorldCoordinates();
@@ -118,46 +187,65 @@ namespace DestroyerTest.Content.Entities
 
             if (IsNowBoss)
             {
-                NPC.boss = true;
+                if (MoveSpeed > 16.5f)
+                {
+                    MoveSpeed -= 0.5f;
+                }
+
+
+                
+                
                 NPC.npcSlots = 20f;
 
-                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Music/UnfinishedBoss2");
-                TargetPlayer = NPC.life <= NPC.lifeMax / 2;
+                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Music/Behemoth");
+                TargetPlayer = NPC.life <= NPC.lifeMax * 0.5f;
                 
             }
             else
             {
-                NPC.boss = false;
+                if (!DownedBossSystem.downedLunarBoss)
+                {
+                    NPC.dontTakeDamage = true;
+                    NPC.immortal = true;
+                }
+
+                if (Main.rand.NextBool(400))
+                {
+                    SoundEngine.PlaySound(SoundID.Zombie95 with { Pitch = -1f }, NPC.Center);
+
+                }
+
                 NPC.npcSlots = 1f;
 
-                Music =  -1;
+                Music = MusicLoader.GetMusicSlot(Mod, "Assets/Music/RiftEmptiness");
 
                 TargetPlayer = false;
                 
             }
         }
         bool TargetPlayer = false;
-        bool IsNowBoss = false;
-        void Awaken()
+        public bool IsNowBoss = false;
+        public void Awaken(Player p)
         {
             IsNowBoss = true;
-            SoundEngine.PlaySound(MoonlordWarnings.LaserWarning, NPC.Center);
+            SoundEngine.PlaySound(MoonlordWarnings.LaserWarning2, p.Center);
+            ScreenShakeSystem.Shake(10, 180);
             NPC.netUpdate = true;
         }
 
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
-            if (!IsNowBoss)
+            if (!IsNowBoss && DownedBossSystem.downedLunarBoss)
             {
-                Awaken();
+                Awaken(player);
             }
         }
 
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
         {
-            if (!IsNowBoss)
+            if (!IsNowBoss && DownedBossSystem.downedLunarBoss)
             {
-                Awaken();
+                Awaken(Main.player[projectile.owner]);
             }
         }
     }
@@ -174,6 +262,7 @@ namespace DestroyerTest.Content.Entities
             NPCID.Sets.RespawnEnemyID[Type] = ModContent.NPCType<BehemothHead>();
         }
 
+        BehemothHead head = null;
         public override void SetDefaults()
         {
             NPC.CloneDefaults(NPCID.DiggerBody);
@@ -184,8 +273,15 @@ namespace DestroyerTest.Content.Entities
             NPC.noGravity = true;
             NPC.lavaImmune = true;
             NPC.aiStyle = -1;
+            NPC.damage = 2000;
+            
+            
         }
-
+        
+        public override void OnSpawn(IEntitySource source)
+        {
+            
+        }
         public override bool CheckActive()
         {
             return false;
@@ -202,6 +298,54 @@ namespace DestroyerTest.Content.Entities
         {
             AdditionalFollowDistance = -40;
             BehemothHead.CommonWormInit(this);
+        }
+
+        public override void AI()
+        {
+            base.AI();
+            if (!DownedBossSystem.downedLunarBoss)
+            {
+                NPC.dontTakeDamage = true;
+                NPC.immortal = true;
+            }
+
+
+            if (head == null)
+            {
+                if (NPC.realLife > 0 && NPC.realLife < Main.maxNPCs)
+                {
+                    if (Main.npc[(int)NPC.realLife].type == ModContent.NPCType<BehemothHead>())
+                    {
+                        head = Main.npc[(int)NPC.realLife].ModNPC as BehemothHead;
+                    }
+                }
+            }
+        }
+
+        public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
+        {
+            if (head == null)
+            {
+                return;
+            }
+
+            if (!head.IsNowBoss && DownedBossSystem.downedLunarBoss)
+            {
+                head.Awaken(player);
+            }
+        }
+
+        public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
+        {
+            if (head == null)
+            {
+                return;
+            }
+
+            if (!head.IsNowBoss && DownedBossSystem.downedLunarBoss)
+            {
+                head.Awaken(Main.player[projectile.owner]);
+            }
         }
     }
 
@@ -217,6 +361,7 @@ namespace DestroyerTest.Content.Entities
             NPCID.Sets.RespawnEnemyID[Type] = ModContent.NPCType<BehemothHead>();
         }
 
+        BehemothHead head = null;
         public override void SetDefaults()
         {
             NPC.CloneDefaults(NPCID.DiggerTail);
@@ -227,7 +372,13 @@ namespace DestroyerTest.Content.Entities
             NPC.noGravity = true;
             NPC.lavaImmune = true;
             NPC.aiStyle = -1;
+            NPC.damage = 2000;
         }
+        public override void OnSpawn(IEntitySource source)
+        {
+
+        }
+
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
@@ -245,6 +396,56 @@ namespace DestroyerTest.Content.Entities
         {
             AdditionalFollowDistance = -40;
             BehemothHead.CommonWormInit(this);
+        }
+
+        
+        public override void AI()
+        {
+            base.AI();
+
+            if (!DownedBossSystem.downedLunarBoss)
+            {
+                NPC.dontTakeDamage = true;
+                NPC.immortal = true;
+            }
+
+            if (head == null)
+            {
+                if (NPC.realLife > 0 && NPC.realLife < Main.maxNPCs)
+                {
+                    if (Main.npc[(int)NPC.realLife].type == ModContent.NPCType<BehemothHead>())
+                    {
+                        head = Main.npc[(int)NPC.realLife].ModNPC as BehemothHead;
+                    }
+                }
+            }
+        }
+
+
+        public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
+        {
+            if (head == null)
+            {
+                return;
+            }
+
+            if (!head.IsNowBoss && DownedBossSystem.downedLunarBoss)
+            {
+                head.Awaken(player);
+            }
+        }
+
+        public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
+        {
+            if (head == null)
+            {
+                return;
+            }
+
+            if (!head.IsNowBoss && DownedBossSystem.downedLunarBoss)
+            {
+                head.Awaken(Main.player[projectile.owner]);
+            }
         }
     }
 }

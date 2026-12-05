@@ -371,6 +371,17 @@ namespace DestroyerTest.Common.NPC_Folder
                 }
             }
 
+            if (npc.type == ModContent.NPCType<BehemothHead>() && !DownedBossSystem.downedBehemothBoss)
+            {
+                DTUtils.NPCDownTally[ModContent.NPCType<BehemothHead>()]++;
+                UpdateDivinePlayers();
+                DownedBossSystem.downedBehemothBoss = true;
+                if (Main.netMode == NetmodeID.Server)
+                {
+                    NetMessage.SendData(MessageID.WorldData);
+                }
+            }
+
 
             foreach (Projectile projectile in Main.projectile)
             {

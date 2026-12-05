@@ -60,6 +60,8 @@ namespace DestroyerTest.Common.Systems
 
         public static bool downedTenebrousConstructBoss = false;
 
+        public static bool downedBehemothBoss = false;
+
         public static Func<bool> downedConstitutionConditionbool = () => downedConstitutionBoss;
         public static Condition downedConstitutionCondition = new Condition("Mods.DestroyerTest.Conditions.ConstitutionBossDowned", downedConstitutionConditionbool);
 
@@ -85,6 +87,9 @@ namespace DestroyerTest.Common.Systems
 
         public static Func<bool> downedTenebrousConstructBossConditionbool = () => downedTenebrousConstructBoss;
         public static Condition downedTenebrousConstructBossCondition = new Condition("Mods.DestroyerTest.Conditions.TenebrousConstructBossDowned", downedTenebrousConstructBossConditionbool);
+
+        public static Func<bool> downedBehemothBossConditionbool = () => downedBehemothBoss;
+        public static Condition downedBehemothBossCondition = new Condition("Mods.DestroyerTest.Conditions.BehemothBossDowned", downedBehemothBossConditionbool);
 
         public override void ClearWorld()
         {
@@ -114,6 +119,7 @@ namespace DestroyerTest.Common.Systems
             downedWyvernCorpseBoss = false;
             downedNightmareRoseBoss = false;
             downedTenebrousConstructBoss = false;
+            downedBehemothBoss = false;
         }
         public override void SaveWorldData(TagCompound tag)
         {
@@ -142,6 +148,7 @@ namespace DestroyerTest.Common.Systems
             tag.Add("downedWyvernCorpseBoss", downedWyvernCorpseBoss);
             tag.Add("downedNightmareRoseBoss", downedNightmareRoseBoss);
             tag.Add("downedTenebrousConstruct Boss", downedTenebrousConstructBoss);
+            tag.Add("downedBehemothBoss", downedBehemothBoss);
         }
 
 
@@ -276,6 +283,11 @@ namespace DestroyerTest.Common.Systems
             {
                 downedTenebrousConstructBoss = tag.GetBool("downedTenebrousConstructBoss");
             }
+
+            if (tag.ContainsKey("downedBehemothBoss"))
+            {
+                downedBehemothBoss = tag.GetBool("downedBehemothBoss");
+            }
         }
 
         public override void NetSend(BinaryWriter writer)
@@ -314,7 +326,8 @@ namespace DestroyerTest.Common.Systems
                 downedLunarBoss,
                 downedWyvernCorpseBoss,
                 downedNightmareRoseBoss,
-                downedTenebrousConstructBoss
+                downedTenebrousConstructBoss,
+                downedBehemothBoss
             );
 
         }
@@ -354,7 +367,8 @@ namespace DestroyerTest.Common.Systems
                 out downedLunarBoss,
                 out downedWyvernCorpseBoss,
                 out downedNightmareRoseBoss,
-                out downedTenebrousConstructBoss
+                out downedTenebrousConstructBoss,
+                out downedBehemothBoss
             );
 
         }
